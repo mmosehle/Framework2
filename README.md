@@ -1,54 +1,27 @@
 # The Framework – website
 
-## 1. What it is
-A static, framework-free website: plain **HTML + CSS + vanilla JavaScript** (no React, no build step, no npm dependencies).
-Pages (About, Free VIP, Mentorship, Results, Legal…) are rendered by a small JS router using URL hashes (`/#mentorship`).
-Fonts: system font stack (nothing to download). Images: JPEGs in `assets/img/`.
+## What it is
+A single self-contained file: **index.html** contains all HTML, CSS, JavaScript, fonts (system fonts) and images. Nothing else is needed for the site itself to display, so it cannot lose its styling if folders get flattened on upload.
+No framework, no build step. Inner pages use URL hashes (`/#mentorship`).
 
-```
-index.html              page shell, SEO / social meta, structured data
-assets/css/style.css    all styles (dark/light themes, animations)
-assets/js/config.js     ← YOUR SETTINGS (links, IDs, endpoints)
-assets/js/main.js       app logic and the text of every page
-assets/js/theme.js      applies saved theme before first paint
-assets/img/             photo, thumbnails, student and framework results
-api/subscribe.js        newsletter function (Vercel)
-netlify/functions/      newsletter function (Netlify)
-_headers, vercel.json, netlify.toml   security headers + routing
-robots.txt, sitemap.xml, favicon.svg
-```
+## Files
+- `index.html` – the whole website. Your settings (links, IDs) are near the top of its script: look for `var C={`.
+- `og-image.jpg` – picture shown when the site is shared (optional).
+- `netlify/functions/subscribe.js`, `api/subscribe.js` – newsletter function (Netlify / Vercel). Optional; only the newsletter needs them.
+- `_headers`, `vercel.json`, `netlify.toml`, `robots.txt`, `sitemap.xml`.
 
-## 2. Before you deploy (checklist)
-1. **assets/js/config.js**: set `whop` ($65 The Trader’s Framework checkout) and `course` ($30 Framework Mentorship checkout). They are still `#`, so those two checkout buttons do nothing until you add them.
-2. Replace `https://www.yourdomain.com` with your domain in `index.html`, `robots.txt`, `sitemap.xml`.
-   Linux/Mac: `sed -i 's#https://www.yourdomain.com#https://YOURDOMAIN#g' index.html robots.txt sitemap.xml`
-3. Optional: add `ga` (GA4 ID like `G-XXXXXXXXXX`) and `pixel` (Meta Pixel ID) in `config.js`. They load only after a visitor accepts the cookie banner. Clicks on buttons are sent as events named `cta_<button>`, and newsletter signups as `newsletter_subscribe`.
-4. Newsletter: see section 4.
-5. Have the legal pages (Legal page text in `main.js`) reviewed by a lawyer and add your refund terms and broker partner names.
+## Deploy
+1. Unzip. Upload **everything inside the folder** to the top level of your GitHub repository (so `index.html` sits at the top).
+2. Netlify: connect the repository, build command empty, publish directory `.`
+3. Add your domain in Netlify, Domains. Replace `https://www.yourdomain.com` in `index.html`, `robots.txt`, `sitemap.xml`.
 
-## 3. Deploy
-**Netlify (easiest, supports the newsletter function):** drag the project folder onto app.netlify.com/drop, or connect a Git repo (publish directory `.`, no build command). Then Site settings → Domain management → add your domain and follow the DNS instructions. HTTPS is automatic.
+## Settings to fill in (`var C={...}` in index.html)
+- `whop` ($65 The Trader’s Framework checkout) and `course` ($30 Framework Mentorship checkout) – currently `#`.
+- `pixel` – optional Meta Pixel ID (loads only after the visitor accepts cookies).
+- `newsletter` – leave as `/api/subscribe`.
 
-**Vercel:** `npm i -g vercel` then run `vercel --prod` in this folder (framework preset “Other”, no build command). Add the domain under Project → Settings → Domains.
+## Newsletter (Brevo)
+Create a Brevo account, a contact list, and a **Restricted** API key with **Contacts = All** and everything else None. In Netlify, Site configuration, Environment variables: add `BREVO_API_KEY` and `BREVO_LIST_ID`, then redeploy.
 
-**Cloudflare Pages:** connect the repo, no build command, output directory `/`. `_headers` is applied automatically. The newsletter function is not included for Cloudflare Pages (use Netlify/Vercel, or point `newsletter` in `config.js` at any endpoint).
-
-**Plain hosting / cPanel:** upload everything in this folder to `public_html`. Site works; the newsletter needs an external endpoint (below).
-
-Test locally: `npx serve .` then open http://localhost:3000
-
-## 4. Features that need external services
-| Feature | Needs | Notes |
-|---|---|---|
-| Whop checkout buttons | Whop links in `config.js` | no API needed |
-| Newsletter | Email service + serverless function | Included function uses **Brevo** (free plan). Create a Brevo account, a contact list and an API key, then set env vars `BREVO_API_KEY` and `BREVO_LIST_ID` in Netlify/Vercel (never in the code). Duplicates are handled and Brevo adds an unsubscribe link to every email. Works on Netlify or Vercel. |
-| Google Analytics 4 | GA4 ID | `config.js` → `ga` |
-| Meta Pixel | Pixel ID | `config.js` → `pixel` |
-| YouTube VSL | nothing | video ID in `config.js` → `vsl` |
-| Latest-videos feed from YouTube API | NOT built | The three videos in “Learn. Understand. Develop.” are fixed in `main.js` (`var V`). Auto-loading needs a server function + YouTube Data API key (`YOUTUBE_API_KEY`). |
-| Student/Framework results | nothing | Add images to `assets/img/` and list them in `main.js` (`RES`, `FRES`). |
-
-## 5. Known limitations
-- Sub-pages use `/#page` URLs, so Google indexes essentially the home page only. Unique titles are set per page in the browser, but separate indexable URLs would need real routes (a later upgrade).
-- Security headers (HSTS, CSP, etc.) are in `_headers` (Netlify/Cloudflare) and `vercel.json`. Other hosts must set them in their own config.
-- No browser tests were run on Safari/Firefox; Chromium smoke-tested at 390, 820 and 1280px.
+## Not included
+No Google Analytics / Tag Manager code. The YouTube auto-feed is not built (the three videos are fixed in the script).
